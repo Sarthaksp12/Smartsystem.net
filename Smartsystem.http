@@ -1,0 +1,10 @@
+@Smartsystem_HostAddress = http://localhost:5057
+
+GET {{Smartsystem_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+### Stream a transcript's uploaded audio/video (supports byte ranges)
+GET {{Smartsystem_HostAddress}}/api/media/transcripts/1/file
+Range: bytes=0-1023

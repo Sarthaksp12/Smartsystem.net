@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a30">
+    <title>SmartTranscription</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="/" aria-label="SmartTranscription home">
+                <span class="brand-mark" aria-hidden="true">S</span>
+                <span>smart<span class="brand-accent">transcription</span></span>
+            </a>
+            <div class="topbar-right">
+                <span class="service-indicator"><span class="status-dot"></span> Local workspace</span>
+                <a class="api-link" href="/scalar/v1" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
+            </div>
+        </header>
+
+        <main>
+            <section class="intro">
+                <div>
+                    <p class="eyebrow">MEETING WORKSPACE</p>
+                    <h1>Make every conversation<br><span>easy to revisit.</span></h1>
+                    <p class="intro-copy">Upload a recording, follow transcription progress, review speaker-labelled segments, and export a polished document.</p>
+                </div>
+                <div class="intro-note">
+                    <span class="note-icon" aria-hidden="true">✦</span>
+                    <span>Private processing<br><strong>Runs on your local services</strong></span>
+                </div>
+            </section>
+
+            <section class="upload-card panel" aria-labelledby="upload-heading">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">GET STARTED</p>
+                        <h2 id="upload-heading">New transcription</h2>
+                    </div>
+                    <span class="step-number">01</span>
+                </div>
+
+                <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Choose or drop an audio or video file">
+                    <input id="file-input" type="file" accept=".mp4,.mov,.m4a,.mp3,.wav" hidden>
+                    <div class="upload-icon" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" fill="none">
+                            <path d="M24 31V8m0 0-8 8m8-8 8 8M9 29v9a2 2 0 0 0 2 2h26a2 2 0 0 0 2-2v-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <h3 id="file-prompt">Drop a recording here</h3>
+                    <p id="file-details">or <button id="browse-button" class="inline-button" type="button">browse files</button></p>
+                    <div class="file-rules">
+                        <span>MP4</span><span>MOV</span><span>M4A</span><span>MP3</span><span>WAV</span>
+                        <i></i>
+                        <span>Up to 150 MB</span>
+                    </div>
+                </div>
+
+                <div class="upload-footer">
+                    <p class="privacy-note"><span aria-hidden="true">▣</span> Files are stored by the local API and never sent to a third-party transcription service.</p>
+                    <button id="upload-button" class="button button-primary" type="button" disabled>
+                        <span>Upload recording</span><span aria-hidden="true">→</span>
+                    </button>
+                </div>
+
+                <div id="upload-progress" class="progress-wrap" hidden>
+                    <div class="progress-label"><span id="progress-message">Uploading…</span><span id="progress-value">0%</span></div>
+                    <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+                </div>
+                <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+            </section>
+
+            <div class="secondary-row">
+                <section class="lookup-card panel" aria-labelledby="lookup-heading">
+                    <div class="lookup-icon" aria-hidden="true">⌕</div>
+                    <div class="lookup-copy">
+                        <h2 id="lookup-heading">Open a transcript</h2>
+                        <p>Already uploaded? Load it with its transcript ID.</p>
+                    </div>
+                    <form id="lookup-form" class="lookup-form">
+                        <label class="sr-only" for="transcript-id">Transcript ID</label>
+                        <span class="id-prefix">#</span>
+                        <input id="transcript-id" type="number" min="1" step="1" placeholder="Transcript ID" required>
+                        <button class="button button-secondary" type="submit">Open</button>
+                    </form>
+                </section>
+
+                <section class="recent-card panel" aria-labelledby="recent-heading">
+                    <div class="recent-heading">
+                        <div>
+                            <p class="eyebrow">ON THIS DEVICE</p>
+                            <h2 id="recent-heading">Recent transcripts</h2>
+                        </div>
+                    </div>
+                    <div id="recent-list" class="recent-list">
+                        <p class="muted small">Your recent uploads will appear here.</p>
+                    </div>
+                </section>
+            </div>
+
+            <section id="workspace" class="workspace" hidden>
+                <div class="workspace-header panel">
+                    <div class="workspace-title">
+                        <p class="eyebrow">TRANSCRIPT WORKSPACE</p>
+                        <h2 id="transcript-title">Transcript</h2>
+                        <p id="transcript-file" class="muted"></p>
+                    </div>
+                    <div class="workspace-actions">
+                        <span id="transcript-status" class="status-badge">Loading</span>
+                        <a id="export-button" class="button button-primary button-link" href="#" hidden>
+                            Export DOCX <span aria-hidden="true">↓</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div id="processing-message" class="processing-message" hidden>
+                    <span class="spinner" aria-hidden="true"></span>
+                    <div><strong id="processing-title">Preparing transcript</strong><p id="processing-detail"></p></div>
+                </div>
+
+                <div class="workspace-grid">
+                    <aside class="side-column">
+                        <section class="panel source-panel">
+                            <div class="panel-heading">
+                                <div><p class="eyebrow">RECORDING</p><h3>Listen back</h3></div>
+                                <span class="panel-icon" aria-hidden="true">♫</span>
+                            </div>
+                            <p id="media-hint" class="muted small">Choose a recording above to preview it while reviewing segments.</p>
+                            <video id="video-player" class="media-player" controls preload="metadata" hidden></video>
+                            <audio id="audio-player" class="media-player audio-player" controls preload="metadata" hidden></audio>
+                        </section>
+
+                        <section class="panel speakers-panel">
+                            <div class="panel-heading">
+                                <div><p class="eyebrow">VOICE LABELS</p><h3>Speakers</h3></div>
+                                <span id="speaker-count" class="count-pill">0</span>
+                            </div>
+                            <p class="muted small">Assign a name after confirming who each voice belongs to.</p>
+                            <div id="speaker-list" class="speaker-list">
+                                <p class="muted small empty-speakers">Speaker labels appear when processing completes.</p>
+                            </div>
+                        </section>
+                    </aside>
+
+                    <section class="panel transcript-panel" aria-labelledby="segments-heading">
+                        <div class="transcript-panel-header">
+                            <div>
+                                <p class="eyebrow">REVIEW & REFINE</p>
+                                <h3 id="segments-heading">Transcript segments</h3>
+                            </div>
+                            <label class="search-box">
+                                <span aria-hidden="true">⌕</span>
+                                <span class="sr-only">Search transcript</span>
+                                <input id="segment-search" type="search" placeholder="Search transcript">
+                            </label>
+                        </div>
+                        <div id="segments-list" class="segments-list">
+                            <div class="empty-state">
+                                <span class="empty-icon" aria-hidden="true">◷</span>
+                                <strong>Waiting for the transcript</strong>
+                                <p>Once processing is complete, timestamped segments will appear here.</p>
+                            </div>
+                        </div>
+                        <p id="segment-count" class="segment-count"></p>
+                    </section>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <span>SmartTranscription</span>
+            <span>Speaker names are assigned by you, never inferred from voice alone.</span>
+        </footer>
+    </div>
+</body>
+</html>
